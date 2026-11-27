@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# VS Code
+.vscode/
+
+# Entornos virtuales
+venv/
+.venv/
+
+# Archivos temporales
+*.log
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
