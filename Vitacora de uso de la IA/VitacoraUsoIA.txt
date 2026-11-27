@@ -1,0 +1,27 @@
+Bitácora de Uso de Inteligencia Artificial
+
+Proyecto: Sistema de Gestión de Reservas Turísticas "Viajes Aventura"
+
+Integrantes:
+
+William Vladimir Jara Gallardo
+Marta Escobar
+
+Registro de Uso de IA
+Fecha	    Herramienta IA	    Actividad Realizada                              Resultados:
+20/11/2026	Microsoft Copilot	Apoyo en diseño de arquitectura del sistema	     Se definió la estructura de carpetas y módulos
+21/11/2026	Microsoft Copilot	Generación de clases del dominio	             Se crearon las clases Usuario, Destino, Paquete y Reserva
+22/11/2026	Microsoft Copilot	Apoyo en desarrollo CRUD	                     Se implementaron operaciones CRUD para Destinos, Paquetes y Reservas
+23/11/2026	Microsoft Copilot	Apoyo en autenticación	                         Se implementó login y cifrado de contraseñas mediante bcrypt
+24/11/2026	Microsoft Copilot	Apoyo en modelado UML	                         Elaboración de Diagrama de Casos de Uso y Diagrama de Clases
+25/11/2026	Microsoft Copilot	Modelado BPMN	                                 Elaboración del proceso de reserva turística
+26/11/2026	Microsoft Copilot	Apoyo documental	                             Elaboración de Product Backlog, Sprint Backlog e Informe Técnico
+
+-1 Descripción del Uso:
+Durante el desarrollo del proyecto se utilizó Microsoft Copilot como herramienta de apoyo para la generación de código, diseño de la arquitectura del sistema, modelado UML,
+modelado BPMN, documentación y organización de requerimientos. La herramienta fue utilizada como apoyo al proceso de desarrollo,
+siendo responsabilidad de los integrantes revisar, adaptar, validar y probar cada solución antes de incorporarla al proyecto final.
+
+-2 Validación de Resultados
+Todo el código generado o sugerido mediante herramientas de Inteligencia Artificial fue revisado, probado y adaptado por los integrantes del equipo antes de su
+implementación definitiva. Además, se realizaron pruebas funcionales para verificar el correcto funcionamiento de los módulos y códigos desarrollados.

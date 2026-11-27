@@ -1,0 +1,31 @@
+ViajesAventura/
+│
+├── main.py
+│
+├── dominio/
+│   ├── usuario.py
+│   ├── destino.py
+│   ├── paquete.py
+│   └── reserva.py
+│
+├── crud/
+│   ├── crud_usuario.py
+│   ├── crud_destino.py
+│   ├── crud_paquete.py
+│   └── crud_reserva.py
+│
+├── persistencia/
+│   ├── conexion.py
+│   ├── repositorio_usuario.py
+│   ├── repositorio_destino.py
+│   ├── repositorio_paquete.py
+│   └── repositorio_reserva.py
+│
+├── seguridad/
+│   ├── autenticacion.py
+│   └── hash_password.py
+│
+├── datos/
+│   └── viajes_aventura.db
+│
+└── README.md
