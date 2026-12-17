@@ -84,7 +84,7 @@ El desarrollo se realizó utilizando la metodología Scrum mediante:
 
 Instalar dependencias:
 
-pip install bcrypt
+python -m pip install -r requirements.txt
 
 ## Ejecución
 

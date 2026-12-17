@@ -1,1 +1,72 @@
+BITÁCORA DE USO DE INTELIGENCIA ARTIFICIAL
+Proyecto: Sistema de Gestión de Reservas Turísticas "Viajes Aventura"
+Integrantes: William Vladimir Jara Gallardo y Marta Escobar
+Herramienta de apoyo: Microsoft Copilot
 
+1. OBJETIVO
+Registrar de manera transparente las actividades del proyecto en las que se utilizó inteligencia artificial como apoyo para analizar, redactar, programar y corregir materiales. Los resultados sugeridos se deben contrastar con la pauta del profesor y comprobar mediante pruebas.
+
+2. REGISTRO DE ACTIVIDADES
+
+Paso 1. Requerimientos funcionales y no funcionales
+Uso de IA: apoyo para reformular RF-14 a RF-17, agregar prioridades y criterios de aceptación, y precisar cómo verificar los RNF.
+Resultado: contenido preparado para docs/01_requerimientos.md.
+
+Paso 2. Casos de uso
+Uso de IA: revisión de actores Administrador y Cliente, asociaciones y trazabilidad con los RF.
+Resultado: propuestas de corrección para el diagrama y docs/02_casos_de_uso.md.
+
+Paso 3. Historias de usuario y backlog
+Uso de IA: redacción de historias en formato «Como... quiero... para...», criterios verificables y asignación de responsables.
+Resultado: Product Backlog con 17 historias distribuidas en dos sprints.
+
+Paso 4. BPMN
+Uso de IA: ajuste del proceso de negocio para los carriles Cliente y Agente de ventas, sin pasos internos de autenticación.
+Resultado: descripción del flujo de consulta, selección y reserva de paquetes.
+
+Paso 5. Diagrama de clases
+Uso de IA: sugerencias para Persona abstracta, herencia de Cliente y Administrador, atributos, métodos y multiplicidades.
+Resultado: modelo UML actualizado para revisión.
+
+Paso 6. Modelo de tablas
+Uso de IA: explicación de claves primarias, foráneas y relación muchos a muchos entre paquetes y destinos.
+Resultado: documentación de PAQUETE_DESTINO y del atributo cupos.
+
+Paso 7. Carta Gantt
+Uso de IA: adaptación de la plantilla Mermaid del profesor, fechas, responsables y estados de tareas.
+Resultado: contenido para docs/07_carta_gantt.md.
+
+Paso 8. Cupos de paquetes
+Uso de IA: apoyo para actualizar la tabla paquetes, las funciones CRUD y el menú de consola.
+Resultado: propuestas de código para registrar y mostrar cupos.
+
+Paso 9. Asociación de destinos a paquetes
+Uso de IA: propuesta de tabla intermedia, validación de identificadores y función de asociación.
+Resultado: cambios propuestos para repositorio_paquete.py, crud_paquete.py y main.py.
+
+Paso 10. Menús por rol
+Uso de IA: adaptación del inicio de sesión para devolver datos del usuario y separación de menús Administrador y Cliente.
+Resultado: propuesta de control de acceso por rol.
+
+Paso 11. Reservas con la cuenta iniciada
+Uso de IA: apoyo para utilizar el ID de sesión, descontar cupos con una actualización condicionada y devolverlos al cancelar.
+Resultado: propuesta de lógica transaccional para reservas.
+
+Paso 12. Validaciones y repositorio
+Uso de IA: revisión de manejo de ValueError, .gitignore, requirements.txt y formato de documentos Markdown.
+Resultado: correcciones propuestas para entradas numéricas y presentación en GitHub.
+
+Apoyo transversal. Depuración y documentación
+Uso de IA: explicación de errores de importación, preparación de pruebas de consola, README e informe técnico.
+Resultado: propuestas de corrección que requieren comprobación en el entorno del proyecto.
+
+3. REVISIÓN Y VALIDACIÓN
+Las sugerencias de IA no se consideraron automáticamente correctas. Se revisaron contra las instrucciones del profesor y el código existente. Durante el trabajo se compartieron salidas de consola que evidenciaron, entre otras operaciones, registro, inicio de sesión y operaciones sobre destinos, paquetes y reservas. Para declarar completadas las funcionalidades nuevas de los pasos 8 a 12 se deben conservar pruebas específicas y resultados verificables.
+
+4. USO RESPONSABLE
+Microsoft Copilot se utilizó como herramienta de apoyo y no como sustituto de la comprensión del trabajo. La selección final de cambios, su implementación, las pruebas y la entrega son responsabilidad del equipo. No se atribuyen a Marta Escobar usos individuales de IA que no hayan sido confirmados por ella.
+
+5. OBSERVACIONES
+- Completar fechas reales de cada actividad si la pauta las solicita; no se asignan fechas inventadas.
+- Actualizar este registro si se incorporan nuevos usos de IA.
+- Mantener una sola versión oficial de la bitácora en el repositorio.

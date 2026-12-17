@@ -2,18 +2,27 @@
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
 
-# VS Code
-.vscode/
+# Base de datos
+*.db
+
+# Archivos temporales
+*.tmp
+~$*
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Ejecutable y archivos generados
+build/
+dist/
+*.spec
 
 # Entornos virtuales
 venv/
 .venv/
 
-# Archivos temporales
-*.log
-
-# Sistema operativo
-Thumbs.db
-.DS_Store
+# Visual Studio Code
+.vscode/

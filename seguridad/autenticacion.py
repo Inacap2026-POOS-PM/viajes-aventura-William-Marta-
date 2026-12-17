@@ -1,41 +1,45 @@
+import re
+import sqlite3
+
 from persistencia.conexion import obtener_conexion
-from seguridad.hash_password import *
+from seguridad.hash_password import generar_hash, verificar_password
 
 
 def correo_valido(correo):
 
-    if "@" not in correo:
-        return False
+    patron = r"^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$"
 
-    if "." not in correo:
-        return False
-
-    return True
+    return bool(re.fullmatch(patron, correo))
 
 
 def usuario_existe(correo):
 
     conexion = obtener_conexion()
-    cursor = conexion.cursor()
 
-    cursor.execute(
-        "SELECT * FROM usuarios WHERE correo = ?",
-        (correo,)
-    )
+    try:
+        cursor = conexion.cursor()
 
-    usuario = cursor.fetchone()
+        cursor.execute(
+            "SELECT id FROM usuarios WHERE correo = ?",
+            (correo,)
+        )
 
-    conexion.close()
+        return cursor.fetchone() is not None
 
-    return usuario is not None
+    finally:
+        conexion.close()
 
 
 def registrar_usuario(nombre, correo, password):
 
+    nombre = nombre.strip()
+    correo = correo.strip().lower()
+
+    if not nombre:
+        raise ValueError("El nombre no puede estar vacío.")
+
     if not correo_valido(correo):
-        raise ValueError(
-            "Correo inválido."
-        )
+        raise ValueError("Correo electrónico inválido.")
 
     if len(password) < 4:
         raise ValueError(
@@ -43,49 +47,58 @@ def registrar_usuario(nombre, correo, password):
         )
 
     if usuario_existe(correo):
-        raise ValueError(
-            "El correo ya está registrado."
-        )
+        raise ValueError("El correo ya está registrado.")
 
     hash_pw = generar_hash(password)
 
     conexion = obtener_conexion()
-    cursor = conexion.cursor()
 
-    cursor.execute(
-        """
-        INSERT INTO usuarios
-        (nombre, correo, password)
-        VALUES (?, ?, ?)
-        """,
-        (nombre, correo, hash_pw)
-    )
+    try:
+        cursor = conexion.cursor()
 
-    conexion.commit()
-    conexion.close()
+        cursor.execute("""
+            INSERT INTO usuarios
+            (nombre, correo, password, rol)
+            VALUES (?, ?, ?, ?)
+        """, (
+            nombre,
+            correo,
+            hash_pw,
+            "cliente"
+        ))
 
-    return True
+        conexion.commit()
+
+        return True
+
+    except sqlite3.IntegrityError:
+        raise ValueError("El correo ya está registrado.")
+
+    finally:
+        conexion.close()
 
 
 def iniciar_sesion(correo, password):
 
+    correo = correo.strip().lower()
+
     conexion = obtener_conexion()
-    cursor = conexion.cursor()
 
-    cursor.execute(
-        "SELECT * FROM usuarios WHERE correo=?",
-        (correo,)
-    )
+    try:
+        cursor = conexion.cursor()
 
-    usuario = cursor.fetchone()
+        cursor.execute("""
+            SELECT id, nombre, correo, password, rol
+            FROM usuarios
+            WHERE correo = ?
+        """, (correo,))
 
-    conexion.close()
+        usuario = cursor.fetchone()
 
-    if usuario:
+    finally:
+        conexion.close()
 
-        return verificar_password(
-            password,
-            usuario[3]
-        )
+    if usuario and verificar_password(password, usuario[3]):
+        return usuario
 
-    return False
+    return None

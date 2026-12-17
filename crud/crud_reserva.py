@@ -1,123 +1,142 @@
 from persistencia.conexion import obtener_conexion
 
 
-def existe_usuario(id_usuario):
+def existe_usuario(usuario_id):
 
     conexion = obtener_conexion()
-    cursor = conexion.cursor()
 
-    cursor.execute(
-        "SELECT * FROM usuarios WHERE id = ?",
-        (id_usuario,)
-    )
+    try:
+        cursor = conexion.cursor()
 
-    usuario = cursor.fetchone()
+        cursor.execute(
+            "SELECT id FROM usuarios WHERE id = ?",
+            (usuario_id,)
+        )
 
-    conexion.close()
+        return cursor.fetchone() is not None
 
-    return usuario is not None
-
-
-def existe_paquete(id_paquete):
-
-    conexion = obtener_conexion()
-    cursor = conexion.cursor()
-
-    cursor.execute(
-        "SELECT * FROM paquetes WHERE id = ?",
-        (id_paquete,)
-    )
-
-    paquete = cursor.fetchone()
-
-    conexion.close()
-
-    return paquete is not None
+    finally:
+        conexion.close()
 
 
-def existe_reserva(id_reserva):
+def existe_paquete(paquete_id):
 
     conexion = obtener_conexion()
-    cursor = conexion.cursor()
 
-    cursor.execute(
-        "SELECT * FROM reservas WHERE id = ?",
-        (id_reserva,)
-    )
+    try:
+        cursor = conexion.cursor()
 
-    reserva = cursor.fetchone()
+        cursor.execute(
+            "SELECT id FROM paquetes WHERE id = ?",
+            (paquete_id,)
+        )
 
-    conexion.close()
+        return cursor.fetchone() is not None
 
-    return reserva is not None
+    finally:
+        conexion.close()
+
+
+def existe_reserva(reserva_id):
+
+    conexion = obtener_conexion()
+
+    try:
+        cursor = conexion.cursor()
+
+        cursor.execute(
+            "SELECT id FROM reservas WHERE id = ?",
+            (reserva_id,)
+        )
+
+        return cursor.fetchone() is not None
+
+    finally:
+        conexion.close()
 
 
 def crear_reserva(usuario_id, paquete_id):
 
-    if not existe_usuario(usuario_id):
-
-        print(
-            "\n❌ El usuario no existe."
-        )
-
-        return False
-
-    if not existe_paquete(paquete_id):
-
-        print(
-            "\n❌ El paquete no existe."
-        )
-
-        return False
-
     conexion = obtener_conexion()
-    cursor = conexion.cursor()
 
-    cursor.execute("""
-        INSERT INTO reservas
-        (usuario_id, paquete_id)
-        VALUES (?, ?)
-    """, (
-        usuario_id,
-        paquete_id
-    ))
+    try:
+        cursor = conexion.cursor()
 
-    conexion.commit()
-    conexion.close()
+        # Iniciar transaccion
+        cursor.execute("BEGIN IMMEDIATE")
 
-    print(
-        "\n✅ Reserva creada correctamente."
-    )
+        # Verificar usuario
+        cursor.execute(
+            "SELECT id FROM usuarios WHERE id = ?",
+            (usuario_id,)
+        )
 
-    return True
+        if cursor.fetchone() is None:
+            print("El usuario no existe.")
+            conexion.rollback()
+            return False
+
+        # Descontar un cupo solamente si hay disponibilidad
+        cursor.execute("""
+            UPDATE paquetes
+            SET cupos = cupos - 1
+            WHERE id = ?
+            AND cupos > 0
+        """, (paquete_id,))
+
+        if cursor.rowcount == 0:
+
+            print("No quedan cupos o el paquete no existe.")
+
+            conexion.rollback()
+            return False
+
+        # Registrar reserva
+        cursor.execute("""
+            INSERT INTO reservas
+            (usuario_id, paquete_id)
+            VALUES (?, ?)
+        """, (usuario_id, paquete_id))
+
+        conexion.commit()
+
+        print("Reserva creada correctamente.")
+        return True
+
+    except Exception:
+        conexion.rollback()
+        raise
+
+    finally:
+        conexion.close()
 
 
 def listar_reservas():
 
     conexion = obtener_conexion()
-    cursor = conexion.cursor()
 
-    cursor.execute("""
-        SELECT
-            reservas.id,
-            usuarios.nombre,
-            paquetes.nombre,
-            paquetes.fecha,
-            paquetes.costo
-        FROM reservas
+    try:
+        cursor = conexion.cursor()
 
-        INNER JOIN usuarios
-        ON reservas.usuario_id = usuarios.id
+        cursor.execute("""
+            SELECT
+                r.id,
+                u.nombre,
+                p.nombre,
+                p.fecha,
+                p.costo
+            FROM reservas r
+            INNER JOIN usuarios u
+                ON r.usuario_id = u.id
+            INNER JOIN paquetes p
+                ON r.paquete_id = p.id
+            ORDER BY r.id
+        """)
 
-        INNER JOIN paquetes
-        ON reservas.paquete_id = paquetes.id
-    """)
+        return cursor.fetchall()
 
-    reservas = cursor.fetchall()
-
-    conexion.close()
-
-    return reservas
+    finally:
+        conexion.close()
 
 
 def mostrar_reservas():
@@ -125,11 +144,7 @@ def mostrar_reservas():
     reservas = listar_reservas()
 
     if not reservas:
-
-        print(
-            "\nNo existen reservas registradas."
-        )
-
+        print("No existen reservas registradas.")
         return
 
     print("\n=== RESERVAS ===")
@@ -141,36 +156,54 @@ def mostrar_reservas():
         print(f"Cliente: {reserva[1]}")
         print(f"Paquete: {reserva[2]}")
         print(f"Fecha: {reserva[3]}")
-        print(f"Costo: ${reserva[4]}")
+        print(f"Costo: ${reserva[4]:,.0f}")
         print("-------------------------")
 
 
-def cancelar_reserva(id_reserva):
-
-    if not existe_reserva(id_reserva):
-
-        print(
-            "\n❌ La reserva no existe."
-        )
-
-        return False
+def cancelar_reserva(reserva_id):
 
     conexion = obtener_conexion()
-    cursor = conexion.cursor()
 
-    cursor.execute(
-        """
-        DELETE FROM reservas
-        WHERE id = ?
-        """,
-        (id_reserva,)
-    )
+    try:
+        cursor = conexion.cursor()
 
-    conexion.commit()
-    conexion.close()
+        cursor.execute("BEGIN IMMEDIATE")
 
-    print(
-        "\n✅ Reserva cancelada correctamente."
-    )
+        cursor.execute("""
+            SELECT paquete_id
+            FROM reservas
+            WHERE id = ?
+        """, (reserva_id,))
 
-    return True
+        reserva = cursor.fetchone()
+
+        if reserva is None:
+            print("La reserva no existe.")
+            conexion.rollback()
+            return False
+
+        paquete_id = reserva[0]
+
+        cursor.execute(
+            "DELETE FROM reservas WHERE id = ?",
+            (reserva_id,)
+        )
+
+        # Devolver el cupo al paquete
+        cursor.execute("""
+            UPDATE paquetes
+            SET cupos = cupos + 1
+            WHERE id = ?
+        """, (paquete_id,))
+
+        conexion.commit()
+
+        print("Reserva cancelada correctamente.")
+        return True
+
+    except Exception:
+        conexion.rollback()
+        raise
+
+    finally:
+        conexion.close()
