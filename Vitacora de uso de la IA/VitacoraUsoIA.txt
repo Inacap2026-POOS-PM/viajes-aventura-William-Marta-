@@ -1,6 +1,6 @@
 BITÁCORA DE USO DE INTELIGENCIA ARTIFICIAL
 Proyecto: Sistema de Gestión de Reservas Turísticas "Viajes Aventura"
-Integrantes: William Vladimir Jara Gallardo y Marta Escobar
+Estudiante: William Vladimir Jara Gallardo
 Herramienta de apoyo: Microsoft Copilot
 
 1. OBJETIVO

@@ -1,6 +1,8 @@
 """Interfaz grafica de Viajes Aventura. Ejecutar desde la raiz del proyecto."""
 import sqlite3
-import os
+import json
+import sys
+from pathlib import Path
 import bcrypt
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
@@ -43,22 +45,50 @@ def pedir_numero(parent, titulo, etiqueta, entero=False, cero=False):
 
 
 
+def ruta_config_admin():
+    """Usa la carpeta del proyecto o la carpeta del ejecutable."""
+    base = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent
+    return base / 'datos' / 'admin_config.json'
+
+
+def cargar_hash_admin():
+    """Devuelve el hash configurado localmente o lanza un error claro."""
+    ruta = ruta_config_admin()
+    try:
+        with ruta.open('r', encoding='utf-8') as archivo:
+            valor = json.load(archivo)['admin_hash']
+        if not isinstance(valor, str):
+            raise ValueError('Tipo incorrecto')
+        resultado = valor.encode('ascii')
+        if len(resultado) != 60 or not resultado.startswith((b'$2a$', b'$2b$', b'$2y$')):
+            raise ValueError('Formato incorrecto')
+        return resultado
+    except (OSError, ValueError, KeyError, TypeError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError(
+            'No se encontro una configuracion administrativa valida.\n'
+            'Ejecute primero: python configurar_admin.py\n'
+            'y luego vuelva a abrir Viajes Aventura.'
+        ) from exc
+
+
 def autorizacion_admin(parent):
-    """Verifica un secreto externo. Nunca incluirlo en el codigo ni en Git."""
-    secreto_hash = os.environ.get('VIAJES_ADMIN_HASH', '').strip()
-    if not secreto_hash:
-        messagebox.showerror('Administracion no configurada',
-                             'Configure VIAJES_ADMIN_HASH en este equipo antes de habilitar administradores.', parent=parent)
+    """Solicita el codigo solo durante el registro de administradores."""
+    try:
+        hash_bytes = cargar_hash_admin()
+    except ValueError as exc:
+        messagebox.showwarning('Configuracion administrativa', str(exc), parent=parent)
         return False
-    clave = simpledialog.askstring('Autorizacion administrativa',
-                                   'Clave de autorizacion de administrador:', show='*', parent=parent)
-    if clave is None:
+    codigo = simpledialog.askstring('Registro administrativo',
+                                    'Codigo de acceso administrativo:', show='*', parent=parent)
+    if codigo is None:
         return False
     try:
-        return bcrypt.checkpw(clave.encode('utf-8'), secreto_hash.encode('utf-8'))
+        correcto = bcrypt.checkpw(codigo.encode('utf-8'), hash_bytes)
     except (ValueError, TypeError):
-        messagebox.showerror('Configuracion', 'VIAJES_ADMIN_HASH no contiene un hash bcrypt valido.', parent=parent)
-        return False
+        correcto = False
+    if not correcto:
+        messagebox.showwarning('Registro administrativo', 'Codigo de acceso incorrecto.', parent=parent)
+    return correcto
 
 
 class ViajesApp(tk.Tk):
@@ -73,6 +103,12 @@ class ViajesApp(tk.Tk):
         self.registros_fallidos = 0
         self.fallos_admin = 0
         self._configurar_estilo()
+        try:
+            cargar_hash_admin()
+        except ValueError as exc:
+            messagebox.showerror('Configuracion inicial requerida', str(exc), parent=self)
+            self.destroy()
+            return
         try:
             crear_tabla_usuario()
             crear_tabla_destinos()
@@ -133,15 +169,6 @@ class ViajesApp(tk.Tk):
             else:
                 messagebox.showwarning('Acceso denegado', f'Credenciales o rol incorrectos. Restantes: {3-self.fallos}', parent=self)
             return
-        if rol_elegido == 'administrador':
-            if not autorizacion_admin(self):
-                self.fallos += 1
-                if self.fallos >= 3:
-                    messagebox.showerror('Acceso bloqueado', 'Tres intentos fallidos. Reinicie la aplicacion.', parent=self)
-                    self.destroy()
-                else:
-                    messagebox.showwarning('Acceso denegado', f'Autorizacion incorrecta. Restantes: {3-self.fallos}', parent=self)
-                return
         self.usuario = usuario
         self.fallos = 0
         self.panel()
